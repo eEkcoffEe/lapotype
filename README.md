@@ -6,10 +6,10 @@
 
 ### Запуск готовой сборки
 
-1. Скачайте папку `out/win-unpacked/` из репозитория (или собранный `lapotype.exe` из GitHub Releases).
-2. Дважды кликните по `out/win-unpacked/lapotype.exe` — это **portable**, установка не нужна.
+1. Скачайте последний `lapotype.exe` из [GitHub Releases](https://github.com/eEkcoffEe/lapotype/releases).
+2. Дважды кликните по `lapotype.exe` — это **portable**, установка не нужна.
 3. Кот появится в левом нижнем углу экрана.
-4. Если aparece окно брандмауэра/антивируса (файл не подписан) — разрешите.
+4. Если появится окно брандмауэра/антивируса (файл не подписан) — разрешите.
 
 Не требуется: Node.js, Python, Visual Studio, установка.
 
@@ -65,11 +65,11 @@ npm run dist
 
 Готовый portable-файл `lapotype.exe` и вся папка `out/win-unpacked/` (все dll, pak, asar — нужны для работы) появятся в папке `out/`.
 
-Папка `out/` хранится в репозитории через Git LFS, так что последний собранный билд можно взять оттуда, не собирая самостоятельно.
+Папка `out/` не хранится в репозитории (в `.gitignore`). Скачивайте собранные версии из [GitHub Releases](https://github.com/eEkcoffEe/lapotype/releases).
 
 ### Что коммитить после сборки
 
-Все файлы из `out/win-unpacked/` должны быть в коммите, а не только `lapotype.exe` — без остальных файлов (dll, pak, asar) приложение не запустится.
+Ничего из `out/` — папка в `.gitignore`. Собранный билд распространяйте через GitHub Releases.
 
 ## Управление
 
@@ -89,4 +89,4 @@ npm run dist
 - `desktop.js` — логика сцены и ввода.
 - `cat.js` — 3D-модель кота (сторонняя, обфусцированная).
 - `assets/` — Three.js, стили, иконки.
-- `out/win-unpacked/` — собранное portable-приложение (хранится в репозитории через Git LFS).
+- `out/` — собранное portable-приложение (в `.gitignore`, не в репозитории).
