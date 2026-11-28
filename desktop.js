@@ -26,6 +26,16 @@ window.addEventListener('mousemove', (e) => {
 
 const pressed = new Set();
 let targetX = 0, targetY = 0, curX = 0, curY = 0, moved = false;
+let lastSX = null, lastSY = null;
+const PAD = 16, K = 0.0002;
+const toy = { x: 0, z: 0 };
+window.__toy = { x: 0, z: 0 };
+const TOY_S = 0.01;
+function setToy(dx, dy) {
+  toy.x = Math.max(-0.8, Math.min(0.8, toy.x + dx * TOY_S));
+  toy.z = Math.max(-0.8, Math.min(0.8, toy.z + dy * TOY_S));
+  window.__toy = { x: toy.x, z: toy.z };
+}
 function toCode(name) {
   if (!name) return null;
   if (/^[A-Z]$/.test(name)) return 'Key' + name;
@@ -36,10 +46,11 @@ function toCode(name) {
   return name;
 }
 
-function tick() {
+let lastMoveAt = 0;
+function tick(now) {
   curX += (targetX - curX) * 0.08;
   curY += (targetY - curY) * 0.08;
-  if (moved) { cat.mouseMoved(); moved = false; }
+  if (moved && now - lastMoveAt > 140) { cat.mouseMoved(); moved = false; lastMoveAt = now; }
   cat.lookAt(curX, curY);
   requestAnimationFrame(tick);
 }
@@ -47,8 +58,12 @@ requestAnimationFrame(tick);
 
 window.catAPI.onInput((data) => {
   if (data.type === 'mousemove') {
-    targetX = Math.max(-16, Math.min(16, data.x * 12));
-    targetY = Math.max(-16, Math.min(16, data.y * 12));
+    targetX = Math.max(-PAD, Math.min(PAD, data.x * 12));
+    targetY = Math.max(-PAD, Math.min(PAD, data.y * 12));
+    const dx = lastSX === null ? 0 : data.sx - lastSX;
+    const dy = lastSY === null ? 0 : data.sy - lastSY;
+    setToy(dx, dy);
+    lastSX = data.sx; lastSY = data.sy;
     moved = true;
     return;
   }

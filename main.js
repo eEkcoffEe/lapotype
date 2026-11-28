@@ -129,7 +129,7 @@ function createWindow() {
     const cy = b.y + b.height / 2;
     const nx = (e.x - cx) / (work.width / 2);
     const ny = (e.y - cy) / (work.height / 2);
-    win.webContents.send('input', { type: 'mousemove', x: nx, y: ny });
+    win.webContents.send('input', { type: 'mousemove', x: nx, y: ny, sx: e.x, sy: e.y });
   });
   uIOhook.start();
 
