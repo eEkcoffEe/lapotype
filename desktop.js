@@ -6,6 +6,24 @@ window.catAPI.onApplySettings((s) => {
   if (s.coat) cat.setOptions({ coat: s.coat });
 });
 
+let interactive = false;
+function headHit(clientX, clientY) {
+  const r = stage.getBoundingClientRect();
+  if (!r.width || !r.height) return false;
+  const x = (clientX - r.left) / r.width;
+  const y = (clientY - r.top) / r.height;
+  const dx = (x - 0.5) / 0.3;
+  const dy = (y - 0.36) / 0.34;
+  return dx * dx + dy * dy <= 1;
+}
+window.addEventListener('mousemove', (e) => {
+  const hit = headHit(e.clientX, e.clientY);
+  if (hit !== interactive) {
+    interactive = hit;
+    window.catAPI.setInteractive(hit);
+  }
+});
+
 const pressed = new Set();
 let targetX = 0, targetY = 0, curX = 0, curY = 0, moved = false;
 function toCode(name) {

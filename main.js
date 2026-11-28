@@ -104,9 +104,12 @@ function createWindow() {
   });
 
   win.loadFile(path.join(__dirname, 'index.html'));
+  win.setIgnoreMouseEvents(true, { forward: true });
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('apply-settings', { coat: settings.coat });
   });
+
+  ipcMain.on('set-interactive', (_, v) => win.setIgnoreMouseEvents(!v, { forward: true }));
 
   ipcMain.on('close', () => win.close());
   ipcMain.on('set-coat', (_, coat) => {
