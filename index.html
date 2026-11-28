@@ -11,13 +11,24 @@
 <main>
   <div class="stage-card">
     <div id="stage" aria-label="A live LittleOne"></div>
-    <div class="try" id="try"><span>Type anything on this page</span> <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
-    <div class="coats" id="coats" aria-label="Try a coat"></div>
   </div>
 </main>
 </div>
+<div id="controls">
+  <button id="closeBtn" title="Close">✕</button>
+  <button id="settingsBtn" title="Settings">⚙</button>
+</div>
+<div id="settingsPanel" hidden>
+  <label>Corner <select id="cornerSelect">
+    <option value="bottom-left">Bottom-left</option>
+    <option value="bottom-right">Bottom-right</option>
+    <option value="top-left">Top-left</option>
+    <option value="top-right">Top-right</option>
+  </select></label>
+  <label>Coat <select id="coatSelect"></select></label>
+</div>
 <script src="assets/three.min.js"></script>
 <script src="cat.js"></script>
-<script src="assets/demo.js"></script>
+<script src="desktop.js"></script>
 </body>
 </html>
