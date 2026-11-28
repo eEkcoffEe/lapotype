@@ -89,9 +89,9 @@ function createWindow() {
   const { height } = display.workAreaSize;
   win = new BrowserWindow({
     width: 360,
-    height: 300,
+    height: 250,
     x: 20,
-    y: height - 320,
+    y: height - 270,
     transparent: true,
     frame: false,
     alwaysOnTop: true,
