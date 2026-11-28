@@ -53,7 +53,7 @@ function loadSettings() {
 function saveSettings() {
   try { fs.writeFileSync(settingsPath(), JSON.stringify(settings)); } catch {}
 }
-const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left', eyeColor: '', boardColor: '', keyColor: '', hidden: false }, loadSettings());
+const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left', eyeColor: '', boardColor: '', keyColor: '', hidden: false, showCat: true }, loadSettings());
 
 let win = null;
 let tray = null;
@@ -96,7 +96,7 @@ function buildMenu() {
     click: () => { settings.keyColor = id; saveSettings(); win.webContents.send('apply-settings', { keyColor: id }); buildMenu(); }
   }));
   const menu = Menu.buildFromTemplate([
-    { label: 'Show cat', click: () => { win.show(); win.focus(); } },
+    { label: 'Show cat', type: 'checkbox', checked: settings.showCat, click: () => { settings.showCat = !settings.showCat; saveSettings(); if (settings.showCat) { win.show(); win.focus(); } else { win.hide(); } buildMenu(); } },
     { label: 'Cat coat', submenu: coatItems },
     { label: 'Eye color', submenu: eyeItems },
     { label: 'Keyboard color', submenu: keyItems },
@@ -133,7 +133,8 @@ function createWindow() {
     skipTaskbar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true
+      contextIsolation: true,
+      backgroundThrottling: true
     }
   });
 
@@ -141,6 +142,7 @@ function createWindow() {
   win.setIgnoreMouseEvents(true, { forward: true });
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('apply-settings', { coat: settings.coat, eyeColor: settings.eyeColor, boardColor: settings.boardColor, keyColor: settings.keyColor, hidden: settings.hidden });
+    if (!settings.showCat) win.hide();
   });
 
   ipcMain.on('set-interactive', (_, v) => win.setIgnoreMouseEvents(!v, { forward: true }));
