@@ -68,7 +68,7 @@ window.catAPI.onInput((data) => {
     targetY = Math.max(-PAD, Math.min(PAD, data.y * 12));
     const dx = lastSX === null ? 0 : data.sx - lastSX;
     const dy = lastSY === null ? 0 : data.sy - lastSY;
-    if (cat.moveMouse) cat.moveMouse(dx, dy);
+    if (cat.moveMouse) cat.moveMouse(-dx, -dy);
     lastSX = data.sx; lastSY = data.sy;
     return;
   }
