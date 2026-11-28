@@ -1,6 +1,5 @@
 node_modules/
 *.log
-out/
 out2/
 out3/
 dist/
