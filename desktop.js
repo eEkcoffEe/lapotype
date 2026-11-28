@@ -1,10 +1,12 @@
-const stage = document.getElementById('stage');
+﻿const stage = document.getElementById('stage');
 const cat = window.createCat(stage, { coat: 'orange-white', sleepMinutes: 2 });
 cat.setOptions({ followKeys: true, showKeyboard: true, showMouse: true, everywhere: true });
 
 window.catAPI.onApplySettings((s) => {
   if (s.coat) cat.setOptions({ coat: s.coat });
   if (s.eyeColor !== undefined) cat.setOptions({ eyeColor: s.eyeColor });
+  if (s.boardColor !== undefined) cat.setOptions({ boardColor: s.boardColor });
+  if (s.keyColor !== undefined) cat.setOptions({ keyColor: s.keyColor });
 });
 
 let interactive = false;

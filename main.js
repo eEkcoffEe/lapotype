@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage } = require('electron');
+﻿const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { uIOhook, UiohookKey } = require('uiohook-napi');
@@ -6,9 +6,9 @@ const keyNameByCode = Object.fromEntries(Object.entries(UiohookKey).map(([k,v])=
 
 const COATS = [
   ['tuxedo', 'Tuxedo'],
-  ['black-green', 'Black · green eyes'],
-  ['black-blue', 'Black · blue eyes'],
-  ['black-gold', 'Black · gold eyes'],
+  ['black-green', 'Black - green eyes'],
+  ['black-blue', 'Black - blue eyes'],
+  ['black-gold', 'Black - gold eyes'],
   ['orange', 'Orange tabby'],
   ['tabby', 'Brown tabby'],
   ['calico', 'Calico'],
@@ -29,10 +29,21 @@ const CORNERS = [
   ['top-right', 'Top-right']
 ];
 const EYES = [
-  ['', 'По окрасу'],
-  ['#74b9ec', 'Голубой'],
-  ['#2ecc71', 'Зелёный'],
-  ['#f5f5f5', 'Белый']
+  ['', 'Default'],
+  ['#74b9ec', 'Blue'],
+  ['#2ecc71', 'Green'],
+  ['#f5f5f5', 'White']
+];
+const KEYS = [
+  ['', 'Default'],
+  ['#7f8c8d', 'Gray'],
+  ['#1b2a4a', 'Dark blue']
+];
+const GLOWS = [
+  ['', 'Default'],
+  ['#74b9ec', 'Blue'],
+  ['#2ecc71', 'Green'],
+  ['#7f8c8d', 'Gray']
 ];
 
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
@@ -42,7 +53,7 @@ function loadSettings() {
 function saveSettings() {
   try { fs.writeFileSync(settingsPath(), JSON.stringify(settings)); } catch {}
 }
-const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left', eyeColor: '' }, loadSettings());
+const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left', eyeColor: '', boardColor: '', keyColor: '' }, loadSettings());
 
 let win = null;
 let tray = null;
@@ -76,13 +87,23 @@ function buildMenu() {
     label, type: 'radio', checked: settings.eyeColor === id,
     click: () => { settings.eyeColor = id; saveSettings(); win.webContents.send('apply-settings', { eyeColor: id }); buildMenu(); }
   }));
+  const keyItems = KEYS.map(([id, label]) => ({
+    label, type: 'radio', checked: settings.boardColor === id,
+    click: () => { settings.boardColor = id; saveSettings(); win.webContents.send('apply-settings', { boardColor: id }); buildMenu(); }
+  }));
+  const glowItems = GLOWS.map(([id, label]) => ({
+    label, type: 'radio', checked: settings.keyColor === id,
+    click: () => { settings.keyColor = id; saveSettings(); win.webContents.send('apply-settings', { keyColor: id }); buildMenu(); }
+  }));
   const menu = Menu.buildFromTemplate([
-    { label: 'Показать кота', click: () => { win.show(); win.focus(); } },
-    { label: 'Окрас кота', submenu: coatItems },
-    { label: 'Цвет глаз', submenu: eyeItems },
-    { label: 'Положение', submenu: cornerItems },
+    { label: 'Show cat', click: () => { win.show(); win.focus(); } },
+    { label: 'Cat coat', submenu: coatItems },
+    { label: 'Eye color', submenu: eyeItems },
+    { label: 'Keyboard color', submenu: keyItems },
+    { label: 'Key glow', submenu: glowItems },
+    { label: 'Position', submenu: cornerItems },
     { type: 'separator' },
-    { label: 'Выход', click: () => { uIOhook.stop(); app.quit(); } }
+    { label: 'Exit', click: () => { uIOhook.stop(); app.quit(); } }
   ]);
   tray.setContextMenu(menu);
 }
@@ -117,7 +138,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'index.html'));
   win.setIgnoreMouseEvents(true, { forward: true });
   win.webContents.on('did-finish-load', () => {
-    win.webContents.send('apply-settings', { coat: settings.coat, eyeColor: settings.eyeColor });
+    win.webContents.send('apply-settings', { coat: settings.coat, eyeColor: settings.eyeColor, boardColor: settings.boardColor, keyColor: settings.keyColor });
   });
 
   ipcMain.on('set-interactive', (_, v) => win.setIgnoreMouseEvents(!v, { forward: true }));
@@ -125,11 +146,19 @@ function createWindow() {
   ipcMain.on('close', () => win.close());
   ipcMain.on('set-coat', (_, coat) => {
     settings.coat = coat; saveSettings(); buildMenu();
-    win.webContents.send('apply-settings', { coat, eyeColor: settings.eyeColor });
+    win.webContents.send('apply-settings', { coat, eyeColor: settings.eyeColor, boardColor: settings.boardColor, keyColor: settings.keyColor });
   });
   ipcMain.on('set-eye', (_, eyeColor) => {
     settings.eyeColor = eyeColor; saveSettings(); buildMenu();
     win.webContents.send('apply-settings', { eyeColor });
+  });
+  ipcMain.on('set-board', (_, boardColor) => {
+    settings.boardColor = boardColor; saveSettings(); buildMenu();
+    win.webContents.send('apply-settings', { boardColor });
+  });
+  ipcMain.on('set-glow', (_, keyColor) => {
+    settings.keyColor = keyColor; saveSettings(); buildMenu();
+    win.webContents.send('apply-settings', { keyColor });
   });
   ipcMain.on('set-corner', (_, corner) => {
     settings.corner = corner; saveSettings(); applyCorner(corner); buildMenu();
