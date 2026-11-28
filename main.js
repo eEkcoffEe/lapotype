@@ -42,10 +42,13 @@ function createWindow() {
   });
   uIOhook.on('keydown', (e) => win.webContents.send('input', { type: 'keydown', key: keyNameByCode[e.keycode] || null }));
   uIOhook.on('keyup', (e) => win.webContents.send('input', { type: 'keyup', key: keyNameByCode[e.keycode] || null }));
+  const work = display.workArea;
   uIOhook.on('mousemove', (e) => {
     const b = win.getBounds();
-    const nx = ((e.x - b.x) / b.width) * 2 - 1;
-    const ny = ((e.y - b.y) / b.height) * 2 - 1;
+    const cx = b.x + b.width / 2;
+    const cy = b.y + b.height / 2;
+    const nx = (e.x - cx) / (work.width / 2);
+    const ny = (e.y - cy) / (work.height / 2);
     win.webContents.send('input', { type: 'mousemove', x: nx, y: ny });
   });
   uIOhook.start();

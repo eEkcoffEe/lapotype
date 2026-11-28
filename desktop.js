@@ -21,6 +21,7 @@ coatSelect.value = 'tuxedo';
 coatSelect.addEventListener('change', () => cat.setOptions({ coat: coatSelect.value }));
 
 const pressed = new Set();
+let targetX = 0, targetY = 0, curX = 0, curY = 0, moved = false;
 function toCode(name) {
   if (!name) return null;
   if (/^[A-Z]$/.test(name)) return 'Key' + name;
@@ -31,14 +32,24 @@ function toCode(name) {
   return name;
 }
 
+function tick() {
+  curX += (targetX - curX) * 0.08;
+  curY += (targetY - curY) * 0.08;
+  if (moved) { cat.mouseMoved(); moved = false; }
+  cat.lookAt(curX, curY);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
 window.catAPI.onInput((data) => {
-  const code = toCode(data.key);
-  if (!code) return;
   if (data.type === 'mousemove') {
-    cat.mouseMoved();
-    cat.lookAt(data.x * 28, -data.y * 28);
+    targetX = Math.max(-16, Math.min(16, data.x * 12));
+    targetY = Math.max(-16, Math.min(16, data.y * 12));
+    moved = true;
     return;
   }
+  const code = toCode(data.key);
+  if (!code) return;
   if (data.type === 'keydown') pressed.add(code);
   else pressed.delete(code);
   cat.setInput(pressed, new Set());
