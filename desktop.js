@@ -38,6 +38,10 @@ function setToy(dx, dy) {
 }
 function toCode(name) {
   if (!name) return null;
+  if (name === 'Shift') return 'ShiftLeft';
+  if (name === 'Alt') return 'AltLeft';
+  if (name === 'Control' || name === 'Ctrl') return 'ControlLeft';
+  if (name === 'CtrlRight') return 'ControlRight';
   if (/^[A-Z]$/.test(name)) return 'Key' + name;
   if (/^[0-9]$/.test(name)) return 'Digit' + name;
   if (name === 'Space') return 'Space';
