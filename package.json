@@ -16,10 +16,14 @@
   "build": {
     "appId": "com.lapotype.cat",
     "productName": "lapotype",
-    "files": ["**/*", "!dist"],
+    "directories": {
+      "output": "out"
+    },
+    "files": ["**/*", "!dist", "!release", "!out"],
     "win": {
       "target": ["portable"],
-      "icon": "assets/tray.png"
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
     },
     "portable": {
       "artifactName": "lapotype.exe"
