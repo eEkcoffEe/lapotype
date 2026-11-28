@@ -28,6 +28,12 @@ const CORNERS = [
   ['top-left', 'Top-left'],
   ['top-right', 'Top-right']
 ];
+const EYES = [
+  ['', 'По окрасу'],
+  ['#74b9ec', 'Голубой'],
+  ['#2ecc71', 'Зелёный'],
+  ['#f5f5f5', 'Белый']
+];
 
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
 function loadSettings() {
@@ -36,7 +42,7 @@ function loadSettings() {
 function saveSettings() {
   try { fs.writeFileSync(settingsPath(), JSON.stringify(settings)); } catch {}
 }
-const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left' }, loadSettings());
+const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left', eyeColor: '' }, loadSettings());
 
 let win = null;
 let tray = null;
@@ -66,9 +72,14 @@ function buildMenu() {
     label, type: 'radio', checked: settings.corner === id,
     click: () => { settings.corner = id; saveSettings(); applyCorner(id); buildMenu(); }
   }));
+  const eyeItems = EYES.map(([id, label]) => ({
+    label, type: 'radio', checked: settings.eyeColor === id,
+    click: () => { settings.eyeColor = id; saveSettings(); win.webContents.send('apply-settings', { eyeColor: id }); buildMenu(); }
+  }));
   const menu = Menu.buildFromTemplate([
     { label: 'Показать кота', click: () => { win.show(); win.focus(); } },
     { label: 'Окрас кота', submenu: coatItems },
+    { label: 'Цвет глаз', submenu: eyeItems },
     { label: 'Положение', submenu: cornerItems },
     { type: 'separator' },
     { label: 'Выход', click: () => { uIOhook.stop(); app.quit(); } }
@@ -106,7 +117,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'index.html'));
   win.setIgnoreMouseEvents(true, { forward: true });
   win.webContents.on('did-finish-load', () => {
-    win.webContents.send('apply-settings', { coat: settings.coat });
+    win.webContents.send('apply-settings', { coat: settings.coat, eyeColor: settings.eyeColor });
   });
 
   ipcMain.on('set-interactive', (_, v) => win.setIgnoreMouseEvents(!v, { forward: true }));
@@ -114,7 +125,11 @@ function createWindow() {
   ipcMain.on('close', () => win.close());
   ipcMain.on('set-coat', (_, coat) => {
     settings.coat = coat; saveSettings(); buildMenu();
-    win.webContents.send('apply-settings', { coat });
+    win.webContents.send('apply-settings', { coat, eyeColor: settings.eyeColor });
+  });
+  ipcMain.on('set-eye', (_, eyeColor) => {
+    settings.eyeColor = eyeColor; saveSettings(); buildMenu();
+    win.webContents.send('apply-settings', { eyeColor });
   });
   ipcMain.on('set-corner', (_, corner) => {
     settings.corner = corner; saveSettings(); applyCorner(corner); buildMenu();

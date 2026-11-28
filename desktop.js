@@ -4,6 +4,7 @@ cat.setOptions({ followKeys: true, showKeyboard: true, showMouse: true, everywhe
 
 window.catAPI.onApplySettings((s) => {
   if (s.coat) cat.setOptions({ coat: s.coat });
+  if (s.eyeColor !== undefined) cat.setOptions({ eyeColor: s.eyeColor });
 });
 
 let interactive = false;
