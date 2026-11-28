@@ -46,11 +46,9 @@ function toCode(name) {
   return name;
 }
 
-let lastMoveAt = 0;
-function tick(now) {
+function tick() {
   curX += (targetX - curX) * 0.08;
   curY += (targetY - curY) * 0.08;
-  if (moved && now - lastMoveAt > 140) { cat.mouseMoved(); moved = false; lastMoveAt = now; }
   cat.lookAt(curX, curY);
   requestAnimationFrame(tick);
 }
@@ -62,9 +60,8 @@ window.catAPI.onInput((data) => {
     targetY = Math.max(-PAD, Math.min(PAD, data.y * 12));
     const dx = lastSX === null ? 0 : data.sx - lastSX;
     const dy = lastSY === null ? 0 : data.sy - lastSY;
-    setToy(dx, dy);
+    if (cat.moveMouse) cat.moveMouse(dx, dy);
     lastSX = data.sx; lastSY = data.sy;
-    moved = true;
     return;
   }
   const code = toCode(data.key);
