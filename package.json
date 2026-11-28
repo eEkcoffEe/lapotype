@@ -22,7 +22,7 @@
     "files": ["**/*", "!dist", "!release", "!out"],
     "win": {
       "target": ["portable"],
-      "icon": "assets/icon.png",
+      "icon": "assets/littleone-tray.ico",
       "signAndEditExecutable": false
     },
     "portable": {

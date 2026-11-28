@@ -1,9 +1,13 @@
-const stage = document.getElementById('stage');
+﻿const stage = document.getElementById('stage');
 const cat = window.createCat(stage, { coat: 'orange-white', sleepMinutes: 2 });
 cat.setOptions({ followKeys: true, showKeyboard: true, showMouse: true, everywhere: true });
 
 window.catAPI.onApplySettings((s) => {
   if (s.coat) cat.setOptions({ coat: s.coat });
+  if (s.eyeColor !== undefined) cat.setOptions({ eyeColor: s.eyeColor });
+  if (s.boardColor !== undefined) cat.setOptions({ boardColor: s.boardColor });
+  if (s.keyColor !== undefined) cat.setOptions({ keyColor: s.keyColor });
+  if (s.hidden !== undefined) cat.setOptions({ capLetters: !s.hidden, keyLabels: !s.hidden });
 });
 
 let interactive = false;
@@ -64,7 +68,7 @@ window.catAPI.onInput((data) => {
     targetY = Math.max(-PAD, Math.min(PAD, data.y * 12));
     const dx = lastSX === null ? 0 : data.sx - lastSX;
     const dy = lastSY === null ? 0 : data.sy - lastSY;
-    if (cat.moveMouse) cat.moveMouse(dx, dy);
+    if (cat.moveMouse) cat.moveMouse(-dx, -dy);
     lastSX = data.sx; lastSY = data.sy;
     return;
   }
