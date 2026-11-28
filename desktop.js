@@ -92,6 +92,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !coatPan
 
 closeBtn.addEventListener('click', () => window.catAPI.close());
 settingsBtn.addEventListener('click', () => { settingsPanel.hidden = !settingsPanel.hidden; if (settingsPanel.hidden) closeCoatPanel(); });
+window.catAPI.onOpenSettings(() => { settingsPanel.hidden = false; });
 cornerSelect.value = saved.corner || 'bottom-left';
 cornerSelect.addEventListener('change', () => { window.catAPI.setCorner(cornerSelect.value); persist(); });
 

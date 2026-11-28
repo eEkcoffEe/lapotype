@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
 const { uIOhook, UiohookKey } = require('uiohook-napi');
 const keyNameByCode = Object.fromEntries(Object.entries(UiohookKey).map(([k,v])=>[v,k]));
@@ -56,5 +56,20 @@ function createWindow() {
   return win;
 }
 
-app.whenReady().then(createWindow);
+let tray = null;
+function createTray(win) {
+  const icon = nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
+  tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
+  tray.setToolTip('lapotype');
+  const menu = Menu.buildFromTemplate([
+    { label: 'Показать кота', click: () => { win.show(); win.focus(); } },
+    { label: 'Настройки', click: () => win.webContents.send('open-settings') },
+    { type: 'separator' },
+    { label: 'Выход', click: () => { uIOhook.stop(); app.quit(); } }
+  ]);
+  tray.setContextMenu(menu);
+  tray.on('click', () => { win.isVisible() ? win.focus() : win.show(); });
+}
+
+app.whenReady().then(() => { const win = createWindow(); createTray(win); });
 app.on('window-all-closed', () => { uIOhook.stop(); app.quit(); });
