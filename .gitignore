@@ -1,6 +1,8 @@
 node_modules/
 *.log
+out/
 out2/
 out3/
 dist/
 release/
+out_build/
