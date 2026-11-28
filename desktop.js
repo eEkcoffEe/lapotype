@@ -1,5 +1,5 @@
 const stage = document.getElementById('stage');
-const cat = window.createCat(stage, { coat: 'tuxedo', sleepMinutes: 2 });
+const cat = window.createCat(stage, { coat: 'orange-white', sleepMinutes: 2 });
 cat.setOptions({ followKeys: true, showKeyboard: true, showMouse: true, everywhere: true });
 
 const closeBtn = document.getElementById('closeBtn');
@@ -17,7 +17,7 @@ for (const coat of (cat.coats || [])) {
   opt.textContent = coat;
   coatSelect.appendChild(opt);
 }
-coatSelect.value = 'tuxedo';
+coatSelect.value = 'orange-white';
 coatSelect.addEventListener('change', () => cat.setOptions({ coat: coatSelect.value }));
 
 const pressed = new Set();
