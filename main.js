@@ -53,7 +53,7 @@ function loadSettings() {
 function saveSettings() {
   try { fs.writeFileSync(settingsPath(), JSON.stringify(settings)); } catch {}
 }
-const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left', eyeColor: '', boardColor: '', keyColor: '' }, loadSettings());
+const settings = Object.assign({ coat: 'orange-white', corner: 'bottom-left', eyeColor: '', boardColor: '', keyColor: '', hidden: false }, loadSettings());
 
 let win = null;
 let tray = null;
@@ -103,6 +103,8 @@ function buildMenu() {
     { label: 'Key glow', submenu: glowItems },
     { label: 'Position', submenu: cornerItems },
     { type: 'separator' },
+    { label: 'Hidden mode', type: 'checkbox', checked: settings.hidden, click: () => { settings.hidden = !settings.hidden; saveSettings(); win.webContents.send('apply-settings', { hidden: settings.hidden }); buildMenu(); } },
+    { type: 'separator' },
     { label: 'Exit', click: () => { uIOhook.stop(); app.quit(); } }
   ]);
   tray.setContextMenu(menu);
@@ -138,7 +140,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'index.html'));
   win.setIgnoreMouseEvents(true, { forward: true });
   win.webContents.on('did-finish-load', () => {
-    win.webContents.send('apply-settings', { coat: settings.coat, eyeColor: settings.eyeColor, boardColor: settings.boardColor, keyColor: settings.keyColor });
+    win.webContents.send('apply-settings', { coat: settings.coat, eyeColor: settings.eyeColor, boardColor: settings.boardColor, keyColor: settings.keyColor, hidden: settings.hidden });
   });
 
   ipcMain.on('set-interactive', (_, v) => win.setIgnoreMouseEvents(!v, { forward: true }));
@@ -146,7 +148,7 @@ function createWindow() {
   ipcMain.on('close', () => win.close());
   ipcMain.on('set-coat', (_, coat) => {
     settings.coat = coat; saveSettings(); buildMenu();
-    win.webContents.send('apply-settings', { coat, eyeColor: settings.eyeColor, boardColor: settings.boardColor, keyColor: settings.keyColor });
+    win.webContents.send('apply-settings', { coat, eyeColor: settings.eyeColor, boardColor: settings.boardColor, keyColor: settings.keyColor, hidden: settings.hidden });
   });
   ipcMain.on('set-eye', (_, eyeColor) => {
     settings.eyeColor = eyeColor; saveSettings(); buildMenu();

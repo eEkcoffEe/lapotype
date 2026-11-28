@@ -7,6 +7,7 @@ window.catAPI.onApplySettings((s) => {
   if (s.eyeColor !== undefined) cat.setOptions({ eyeColor: s.eyeColor });
   if (s.boardColor !== undefined) cat.setOptions({ boardColor: s.boardColor });
   if (s.keyColor !== undefined) cat.setOptions({ keyColor: s.keyColor });
+  if (s.hidden !== undefined) cat.setOptions({ capLetters: !s.hidden, keyLabels: !s.hidden });
 });
 
 let interactive = false;
