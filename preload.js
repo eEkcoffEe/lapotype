@@ -2,7 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('catAPI', {
   onInput: (cb) => ipcRenderer.on('input', (_, data) => cb(data)),
-  onOpenSettings: (cb) => ipcRenderer.on('open-settings', () => cb()),
-  close: () => ipcRenderer.send('close'),
-  setCorner: (corner) => ipcRenderer.send('set-corner', corner)
+  onApplySettings: (cb) => ipcRenderer.on('apply-settings', (_, s) => cb(s)),
+  setCoat: (coat) => ipcRenderer.send('set-coat', coat),
+  setCorner: (corner) => ipcRenderer.send('set-corner', corner),
+  close: () => ipcRenderer.send('close')
 });
