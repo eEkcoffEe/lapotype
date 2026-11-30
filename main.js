@@ -170,6 +170,8 @@ function createWindow() {
 
   uIOhook.on('keydown', (e) => win.webContents.send('input', { type: 'keydown', key: keyNameByCode[e.keycode] || null }));
   uIOhook.on('keyup', (e) => win.webContents.send('input', { type: 'keyup', key: keyNameByCode[e.keycode] || null }));
+  uIOhook.on('mousedown', (e) => win.webContents.send('input', { type: 'mousedown', button: e.button }));
+  uIOhook.on('mouseup', (e) => win.webContents.send('input', { type: 'mouseup', button: e.button }));
   const work = display.workArea;
   uIOhook.on('mousemove', (e) => {
     const b = win.getBounds();

@@ -6,7 +6,7 @@ window.catAPI.onApplySettings((s) => {
   if (s.coat) cat.setOptions({ coat: s.coat });
   if (s.eyeColor !== undefined) cat.setOptions({ eyeColor: s.eyeColor });
   if (s.boardColor !== undefined) cat.setOptions({ boardColor: s.boardColor });
-  if (s.keyColor !== undefined) cat.setOptions({ keyColor: s.keyColor });
+  if (s.keyColor !== undefined) cat.setOptions({ keyColor: s.keyColor, mouseColor: s.keyColor });
   if (s.hidden !== undefined) cat.setOptions({ capLetters: !s.hidden, keyLabels: !s.hidden });
 });
 
@@ -29,6 +29,7 @@ window.addEventListener('mousemove', (e) => {
 });
 
 const pressed = new Set();
+const mousePressed = new Set();
 let targetX = 0, targetY = 0, curX = 0, curY = 0, moved = false;
 let lastSX = null, lastSY = null;
 const PAD = 16, K = 0.0002;
@@ -72,9 +73,17 @@ window.catAPI.onInput((data) => {
     lastSX = data.sx; lastSY = data.sy;
     return;
   }
+  if (data.type === 'mousedown' || data.type === 'mouseup') {
+    const button = data.button === 1 ? 'left' : data.button === 2 ? 'right' : null;
+    if (!button) return;
+    if (data.type === 'mousedown') mousePressed.add(button);
+    else mousePressed.delete(button);
+    cat.setInput(pressed, mousePressed);
+    return;
+  }
   const code = toCode(data.key);
   if (!code) return;
   if (data.type === 'keydown') pressed.add(code);
   else pressed.delete(code);
-  cat.setInput(pressed, new Set());
+  cat.setInput(pressed, mousePressed);
 });
