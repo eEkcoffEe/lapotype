@@ -94,4 +94,7 @@ npm run dist
 - `desktop.js` — логика сцены и ввода.
 - `cat.js` — 3D-модель кота (сторонняя, обфусцированная).
 - `assets/` — Three.js, стили, иконки.
+- `website/` — статический промо-сайт; GitHub Actions публикует его через GitHub Pages при push в `main` или `feat/website`.
 - `out/` — собранное portable-приложение (в `.gitignore`, не в репозитории).
+
+Для первой публикации выберите **GitHub Actions** в `Settings → Pages → Build and deployment → Source`.
